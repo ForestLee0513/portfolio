@@ -4,8 +4,9 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { IconArrowRight } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
+import type { HomeContent } from "@/api/home/requests";
 
-export default function CtaBanner() {
+export default function CtaBanner({ contact }: { contact: NonNullable<HomeContent["contact"]> }) {
   return (
     <section className="px-5 pb-24 sm:px-8">
       <motion.div
@@ -16,21 +17,23 @@ export default function CtaBanner() {
         className="mx-auto flex max-w-5xl flex-col items-start gap-5 rounded-4xl bg-primary px-8 py-12 text-primary-foreground sm:flex-row sm:items-center sm:justify-between"
       >
         <div>
-          <h2 className="text-xl font-bold sm:text-2xl">채용 및 협업 문의</h2>
+          <h2 className="text-xl font-bold sm:text-2xl">{contact.title}</h2>
           <p className="mt-2 text-sm text-primary-foreground/80">
-            채용이나 프로젝트 협업을 제안하고 싶으시면 연락 주세요. 커피챗도 좋습니다.
+            {contact.description}
           </p>
         </div>
-        <Button
-          size="lg"
-          variant="secondary"
-          nativeButton={false}
-          render={<Link href="/contact" />}
-          className="shrink-0"
-        >
-          연락하기
-          <IconArrowRight data-icon="inline-end" />
-        </Button>
+        {contact.link && (
+          <Button
+            size="lg"
+            variant="secondary"
+            nativeButton={false}
+            render={<Link href={contact.link.href} />}
+            className="shrink-0"
+          >
+            {contact.link.label}
+            <IconArrowRight data-icon="inline-end" />
+          </Button>
+        )}
       </motion.div>
     </section>
   );
