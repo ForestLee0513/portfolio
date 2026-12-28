@@ -1,12 +1,16 @@
+import { getSkillsHeading } from "@/api/skills/requests";
 import { ogImageContentType, ogImageSize, renderOgImage } from "@/lib/og-image";
 
 export const alt = "보유 기술";
 export const size = ogImageSize;
 export const contentType = ogImageContentType;
 
+export const revalidate = 300;
+
 export default async function Image() {
+  const heading = await getSkillsHeading();
   return renderOgImage({
-    title: "보유 기술",
-    description: "언어, 프레임워크, 데이터 관리 및 인프라 등 분야별 기술 스택입니다.",
+    title: heading?.title || alt,
+    description: heading?.description || undefined,
   });
 }
