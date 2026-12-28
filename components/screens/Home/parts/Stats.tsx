@@ -1,15 +1,15 @@
 "use client";
 
 import { motion } from "motion/react";
-import { profile } from "@/lib/data/profile";
+import type { HomeContent } from "@/api/home/requests";
 
-export default function Stats() {
+export default function Stats({ stats }: { stats: HomeContent["stats"] }) {
   return (
     <section className="px-5 sm:px-8 pt-20">
       <div className="mx-auto grid max-w-5xl grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
-        {profile.stats.map((stat, index) => (
+        {stats.map((stat, index) => (
           <motion.div
-            key={stat.label}
+            key={stat.id}
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-40px" }}
