@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { isFullPage, type PageObjectResponse } from "@notionhq/client";
 
 import {
@@ -13,8 +14,9 @@ import {
   pickTextLines,
   queryAllPages,
 } from "@/lib/notion";
+import { normalizeNotionMarkdown } from "@/lib/notion-markdown";
 import { NOTION_PORTFOLIO_DATABASE_ID, PORTFOLIO_PROPERTY_NAMES } from "./constants";
-import type { PortfolioProject } from "./types";
+import type { PortfolioProject, PortfolioProjectDetail } from "./types";
 
 // requests.ts는 raw async 함수만 둔다 (queries.ts 없음) — 블로그 도메인과 같은 이유로
 // 정적 콘텐츠를 서버 컴포넌트 fetch로 렌더링하기 때문에 client-state 레이어가 필요 없다.
@@ -31,9 +33,11 @@ function formatPeriod(start: string | null, end: string | null): string {
   return end ? `${formatYearMonth(start)} - ${formatYearMonth(end)}` : `${formatYearMonth(start)} - 진행중`;
 }
 
-function mapPageToProject(page: PageObjectResponse): PortfolioProject | null {
-  if (!pickCheckbox(page.properties, PORTFOLIO_PROPERTY_NAMES.published, true)) return null;
+function isPublished(page: PageObjectResponse): boolean {
+  return pickCheckbox(page.properties, PORTFOLIO_PROPERTY_NAMES.published, true);
+}
 
+function mapPageToProject(page: PageObjectResponse): PortfolioProject {
   const { start, end } = pickDateRange(page.properties, PORTFOLIO_PROPERTY_NAMES.period);
 
   const project = {
@@ -67,7 +71,7 @@ export async function getPortfolioProjects(): Promise<PortfolioProject[]> {
     const pages = await queryAllPages(dataSourceId, [
       { property: PORTFOLIO_PROPERTY_NAMES.period[0], direction: "descending" },
     ]);
-    return pages.map(mapPageToProject).filter((project): project is PortfolioProject => Boolean(project));
+    return pages.filter(isPublished).map(mapPageToProject);
   } catch (error) {
     console.error("[portfolio] Notion 프로젝트 목록을 불러오지 못했습니다.", error);
     return [];
@@ -87,22 +91,46 @@ export async function getPortfolioProjectsForPrint(): Promise<PortfolioProject[]
   );
 }
 
-// 상세 페이지(app/portfolio/[id])용 단건 조회. challenge/implementation/outcomes/flow는
-// 목록과 같은 데이터베이스 속성이라 mapPageToProject로 충분하지만, 스크린샷은 페이지
-// 본문(블록)에만 있어 getPageImages로 따로 읽는다 — 목록 카드에는 필요 없어 상세에서만 조회한다.
-export async function getPortfolioProject(id: string): Promise<PortfolioProject | null> {
+const getReferenceTitle = cache(async (id: string) => {
+  try {
+    const page = await notionClient.pages.retrieve({ page_id: id });
+    if (isFullPage(page)) return getTitle(page.properties);
+  } catch {
+    return undefined;
+  }
+});
+
+async function resolvePageMentions(markdown: string): Promise<string> {
+  const pattern = /<mention-page url="([^"]+)"\s*\/>/g;
+  const urls = [...new Set(Array.from(markdown.matchAll(pattern), ([, url]) => url))];
+  const titles = new Map(await Promise.all(urls.map(async (url) => {
+    const id = url.split(/[/?#]/).map((part) => part.replace(/-/g, "")).find((part) => /^[a-f0-9]{32}$/i.test(part));
+    return [url, id ? await getReferenceTitle(id.toLowerCase()) : undefined] as const;
+  })));
+
+  return markdown.replace(pattern, (tag, url: string) => {
+    const title = titles.get(url);
+    if (!title) return tag;
+    const text = title.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return `<mention-page url="${url}">${text}</mention-page>`;
+  });
+}
+
+export const getPortfolioProject = cache(async (id: string): Promise<PortfolioProjectDetail | null> => {
   try {
     const pageId = id.replace(/-/g, "");
-    const page = await notionClient.pages.retrieve({ page_id: pageId }).catch(() => null);
-    if (!page || !isFullPage(page)) return null;
+    if (!/^[a-f0-9]{32}$/i.test(pageId)) return null;
+
+    const page = await notionClient.pages.retrieve({ page_id: pageId });
+    if (!isFullPage(page)) return null;
+
+    if (!isPublished(page)) return null;
 
     const project = mapPageToProject(page);
-    if (!project) return null;
-
-    const screenshots = await getPageImages(pageId).catch(() => []);
-    return { ...project, screenshots };
+    const { markdown } = await notionClient.pages.retrieveMarkdown({ page_id: page.id });
+    return { ...project, markdown: normalizeNotionMarkdown(await resolvePageMentions(markdown)) };
   } catch (error) {
     console.error("[portfolio] Notion 프로젝트를 불러오지 못했습니다.", error);
     return null;
   }
-}
+});
