@@ -1,11 +1,50 @@
 import { Children, type ComponentType, type ReactNode } from "react";
 import ReactMarkdown, { type Components } from "react-markdown";
+import type { Element, Root } from "hast";
 import remarkGfm from "remark-gfm";
 import { remarkNotionStrong } from "@/lib/notion-markdown";
 import rehypeRaw from "rehype-raw";
 import rehypeHighlight from "rehype-highlight";
 import styles from "./MarkdownContent.module.css";
 import CodeBlock from "./CodeBlock";
+
+// 본문의 이미지는 브라우저에서 원본 주소를 새 탭으로 열 수 있도록 링크로 감싼다.
+function rehypeImageLinks() {
+  function linkImage(image: Element): Element {
+    return {
+      type: "element",
+      tagName: "a",
+      properties: { href: image.properties.src, dataImageLink: true },
+      children: [image],
+    };
+  }
+
+  function addLinks<T extends Root["children"][number]>(children: T[]): Array<T | Element> {
+    return children.flatMap<T | Element>((node) => {
+      if (node.type !== "element") return [node];
+      if (node.tagName === "img" && typeof node.properties.src === "string") return [linkImage(node)];
+
+      if (node.tagName === "a") {
+        return node.children.some((child) => child.type === "element" && child.tagName === "img")
+          ? node.children.flatMap<Element>((child) => {
+            if (child.type === "element" && child.tagName === "img" && typeof child.properties.src === "string") {
+              return [linkImage(child)];
+            }
+            if (child.type === "text" && !child.value.trim()) return [];
+            return [{ type: "element", tagName: "a", properties: node.properties, children: [child] }];
+          })
+          : [node];
+      }
+
+      node.children = addLinks(node.children);
+      return [node];
+    });
+  }
+
+  return (tree: Root) => {
+    tree.children = addLinks(tree.children);
+  };
+}
 
 // Notion 공식 API의 pages.retrieveMarkdown()은 콜아웃/컬럼처럼 순수 마크다운으로
 // 표현 안 되는 블록을 <callout>, <columns> 같은 커스텀 태그로 함께 내려준다.
@@ -31,6 +70,7 @@ function TableCellContent({ children }: { children?: ReactNode }) {
       <ReactMarkdown
         key={index}
         remarkPlugins={[remarkGfm, remarkNotionStrong]}
+        rehypePlugins={[rehypeImageLinks]}
         components={{ ...htmlComponents, p: ({ children }) => <>{children}</> }}
       >
         {child}
@@ -76,16 +116,27 @@ const htmlComponents: Components = {
   p: ({ children }) => (
     <p className="my-4 text-base leading-8 text-foreground/90">{children}</p>
   ),
-  a: ({ href, children }) => (
-    <a
-      href={href}
-      target={href?.startsWith("http") ? "_blank" : undefined}
-      rel={href?.startsWith("http") ? "noopener noreferrer" : undefined}
-      className="font-medium text-primary underline underline-offset-4 hover:opacity-80"
-    >
-      {children}
-    </a>
-  ),
+  a: ({ node, href, children }) => {
+    const isImageLink = node?.properties.dataImageLink === true;
+    const opensNewTab = isImageLink || href?.startsWith("http");
+    const image = isImageLink ? node.children[0] : undefined;
+    const alt = image?.type === "element" && typeof image.properties.alt === "string" ? image.properties.alt : "";
+
+    return (
+      <a
+        href={href}
+        target={opensNewTab ? "_blank" : undefined}
+        rel={opensNewTab ? "noopener noreferrer" : undefined}
+        data-image-link={isImageLink ? "" : undefined}
+        aria-label={isImageLink ? (alt ? `${alt} 이미지 새 탭에서 열기` : "이미지 새 탭에서 열기") : undefined}
+        className={isImageLink
+          ? "block rounded-3xl outline-offset-4"
+          : "font-medium text-primary underline underline-offset-4 hover:opacity-80"}
+      >
+        {children}
+      </a>
+    );
+  },
   ul: ({ children }) => (
     <ul className="my-4 ml-5 list-disc space-y-1.5 text-base leading-7 text-foreground/90">
       {children}
@@ -142,7 +193,7 @@ export default function MarkdownContent({ markdown }: { markdown: string }) {
     <div className={`max-w-none ${styles.content}`}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkNotionStrong]}
-        rehypePlugins={[rehypeRaw, [rehypeHighlight, { detect: false }]]}
+        rehypePlugins={[rehypeRaw, rehypeImageLinks, [rehypeHighlight, { detect: false }]]}
         components={components}
       >
         {markdown}
