@@ -1,10 +1,6 @@
 "use client";
 
 import { use, useMemo } from "react";
-import { IconDownload } from "@tabler/icons-react";
-import { Button } from "@/components/ui/button";
-import { Spinner } from "@/components/ui/spinner";
-import { usePdfDownload } from "@/components/common/PdfDownload/hooks/usePdfDownload";
 import type { PortfolioProject } from "@/api/portfolio/types";
 import type { Filter } from "./FilterTabs";
 import ProjectCard from "./ProjectCard";
@@ -19,8 +15,6 @@ export default function PortfolioGrid({
   filter: Filter;
 }) {
   const projects = use(projectsPromise);
-  const { downloadPortfolio, loadingType } = usePdfDownload();
-  const isLoading = loadingType !== null;
 
   const filtered = useMemo(
     () => (filter === "전체" ? projects : projects.filter((p) => p.category === filter)),
@@ -40,18 +34,6 @@ export default function PortfolioGrid({
 
   return (
     <div className="mx-auto max-w-5xl">
-      <div className="mb-5 flex justify-end">
-        <Button
-          variant="outline"
-          size="sm"
-          disabled={isLoading}
-          onClick={() => downloadPortfolio()}
-        >
-          {isLoading ? <Spinner data-icon="inline-start" /> : <IconDownload data-icon="inline-start" />}
-          포트폴리오 PDF 다운로드
-        </Button>
-      </div>
-
       <div className="grid gap-5 sm:grid-cols-2">
         {filtered.map((project, index) => (
           <ProjectCard key={project.id} project={project} index={index} />
