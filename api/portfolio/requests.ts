@@ -50,7 +50,6 @@ function mapPageToProject(page: PageObjectResponse): PortfolioProject {
     summary: pickText(page.properties, PORTFOLIO_PROPERTY_NAMES.summary),
     highlights: pickTextLines(page.properties, PORTFOLIO_PROPERTY_NAMES.highlights),
     outcomes: pickTextLines(page.properties, PORTFOLIO_PROPERTY_NAMES.outcomes),
-    flow: pickTextLines(page.properties, PORTFOLIO_PROPERTY_NAMES.flow),
     stack: pickMultiSelect(page.properties, PORTFOLIO_PROPERTY_NAMES.stack),
     links: pickLinks(page.properties, PORTFOLIO_PROPERTY_NAMES.links),
   };
@@ -82,19 +81,9 @@ async function getPortfolioPrintContent(pageId: string) {
     "해결 과제": [] as string[],
     "담당 업무 · 구현": [] as string[],
   };
-  const screenshots: NonNullable<PortfolioProject["screenshots"]> = [];
   let section: string[] | undefined;
 
   for (const block of blocks) {
-    if (block.type === "image") {
-      const { image } = block;
-      screenshots.push({
-        url: image.type === "external" ? image.external.url : image.file.url,
-        caption: image.caption.map((item) => item.plain_text).join(""),
-      });
-      continue;
-    }
-
     if (block.type === "heading_1" || block.type === "heading_2") {
       const heading = block.type === "heading_1" ? block.heading_1 : block.heading_2;
       const title = heading.rich_text.map((item) => item.plain_text).join("").trim();
@@ -116,11 +105,10 @@ async function getPortfolioPrintContent(pageId: string) {
   return {
     challenge: sections["해결 과제"].join("\n\n"),
     implementation: sections["담당 업무 · 구현"],
-    screenshots,
   };
 }
 
-// 목록은 속성만 읽고, 인쇄 요청에서만 두 섹션과 스크린샷을 본문에서 가져온다.
+// 목록은 속성만 읽고, 인쇄 요청에서만 경력기술서의 두 섹션을 본문에서 가져온다.
 export async function getPortfolioProjectsForPrint(): Promise<PortfolioProject[]> {
   const projects = await getPortfolioProjects();
   return Promise.all(
