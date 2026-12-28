@@ -131,6 +131,21 @@ export async function getPageBlocks(pageId: string) {
   return blocks;
 }
 
+export async function getNotionCopyTable(blocks: Awaited<ReturnType<typeof getPageBlocks>>, heading: string) {
+  const headingIndex = blocks.findIndex((block) =>
+    block.type === "heading_2" &&
+    block.heading_2.rich_text.map((item) => item.plain_text).join("") === heading
+  );
+  const table = blocks[headingIndex + 1];
+  const rows = headingIndex >= 0 && table?.type === "table" ? await getPageBlocks(table.id) : [];
+
+  return new Map(rows.slice(1).flatMap((block) => {
+    if (block.type !== "table_row") return [];
+    const [key, value] = block.table_row.cells.map((cell) => cell.map((item) => item.plain_text).join("").trim());
+    return key && value ? [[key, value] as const] : [];
+  }));
+}
+
 // 설정값(루트 ID)은 데이터베이스 자체의 ID일 수도, 그 데이터베이스를 인라인으로
 // 담고 있는 상위 페이지의 ID일 수도 있다 — 둘 다 그대로 동작하게 한다.
 export async function resolveDatabaseId(rootId: string): Promise<string | null> {
