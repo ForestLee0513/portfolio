@@ -2,7 +2,7 @@
 
 import { motion } from "motion/react";
 import { Badge } from "@/components/ui/badge";
-import type { SkillCategory } from "@/lib/data/skills";
+import type { SkillCategory } from "@/api/skills/requests";
 
 export default function SkillCategoryCard({
   category,
@@ -32,8 +32,8 @@ export default function SkillCategoryCard({
 
       <div className="mt-5 flex flex-wrap gap-2">
         {category.items.map((item) => (
-          <Badge key={item} variant="secondary" className="h-auto px-2.5 py-1">
-            {item}
+          <Badge key={item.id} variant="secondary" className="h-auto px-2.5 py-1">
+            {item.name}
           </Badge>
         ))}
       </div>
