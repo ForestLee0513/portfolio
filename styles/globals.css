@@ -133,7 +133,7 @@
   }
 }
 
-/* 이력서/경력기술서/포트폴리오 PDF 다운로드용 인쇄 페이지 설정.
+/* 이력서/경력기술서 PDF 다운로드용 인쇄 페이지 설정.
    documents/generate.mjs가 만드는 제출용 A4 문서와 동일한 디자인(색상·타이포·여백)을
    그대로 이식한 것으로, 값 하나하나를 그 CSS와 맞춘다. 내용 자체는 PdfDownload의 각
    문서가 리터럴 라이트 컬러만 사용해 다크모드로 보고 있어도 인쇄 결과는 라이트모드로 고정한다. */
@@ -382,36 +382,6 @@
     margin: 0;
   }
 
-  #pdf-print-root .pdf-screenshots {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-    margin: 10px 0;
-  }
-  #pdf-print-root .pdf-screenshots-2col {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 12px;
-    margin: 0 0 10px;
-  }
-  #pdf-print-root .pdf-screenshots figure {
-    margin: 0;
-    break-inside: avoid;
-  }
-  #pdf-print-root .pdf-screenshots img {
-    display: block;
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    object-fit: cover;
-    border-radius: 4px;
-    border: 1px solid #dbe7df;
-  }
-  #pdf-print-root .pdf-screenshots figcaption {
-    margin-top: 3px;
-    font-size: 6.7pt;
-    text-align: center;
-    color: #6a7d72 !important;
-  }
-
   #pdf-print-root .pdf-tags {
     display: flex;
     flex-wrap: wrap;
@@ -431,26 +401,6 @@
     line-height: 1.7;
     color: #27674f !important;
     margin-top: 8px;
-  }
-
-  #pdf-print-root .pdf-flow {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    margin: 14px 0;
-    padding: 11px 10px;
-    border: 1px solid #dce8e0;
-    border-radius: 6px;
-  }
-  #pdf-print-root .pdf-flow div {
-    flex: 1;
-    text-align: center;
-    font-size: 8.7pt;
-    font-weight: 600;
-    color: #24654e !important;
-  }
-  #pdf-print-root .pdf-flow > span {
-    color: #81a291 !important;
   }
 
   #pdf-print-root .pdf-project.pdf-dense {
