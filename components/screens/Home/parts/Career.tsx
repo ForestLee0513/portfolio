@@ -5,9 +5,13 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { IconArrowRight } from "@tabler/icons-react";
 import { Badge } from "@/components/ui/badge";
-import { career, education, militaryService } from "@/lib/data/profile";
+import type { HomeContent } from "@/api/home/requests";
 
-export default function Career() {
+type CareerContent = Pick<HomeContent, "career" | "careerTitle" | "projectLinkLabel" | "education" | "educationTitle" | "militaryTitle" | "militaryService">;
+
+export default function Career({ content }: { content: CareerContent }) {
+  const { career, careerTitle, projectLinkLabel, education, educationTitle, militaryTitle, militaryService } = content;
+  const military = [militaryTitle, militaryService].filter(Boolean).join(" ");
   return (
     <section className="px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-5xl flex flex-col">
@@ -18,7 +22,7 @@ export default function Career() {
           transition={{ duration: 0.4 }}
           className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
         >
-          경력 사항
+          {careerTitle}
         </motion.h2>
 
         {/*
@@ -33,7 +37,7 @@ export default function Career() {
           />
 
           {career.map((entry, entryIndex) => (
-            <Fragment key={entry.company}>
+            <Fragment key={entry.id}>
               {/*
                 dot은 폭이 14px뿐이라 whileInView의 margin이 가로축에도 동일하게 적용되면
                 화면 가장자리 근처에서는 "뷰포트 안"으로 절대 인식되지 않는 문제가 있었다.
@@ -55,16 +59,16 @@ export default function Career() {
                   <h3 className="font-heading text-lg font-semibold text-foreground">
                     {entry.company}
                   </h3>
-                  {entry.current && <Badge>재직중</Badge>}
+                  {entry.status && <Badge>{entry.status}</Badge>}
                 </div>
                 <p className="mt-1 text-sm text-muted-foreground">
-                  {entry.period} · {entry.employment} · {entry.role}
+                  {[entry.period, entry.employment, entry.role].filter(Boolean).join(" · ")}
                 </p>
 
                 <div className="mt-5 flex flex-col gap-4">
                   {entry.projects.map((project) => (
                     <Link
-                      key={project.name}
+                      key={project.id}
                       href={`/portfolio/${project.id}`}
                       className="group rounded-3xl bg-card p-5 ring-1 ring-foreground/5 transition-shadow hover:shadow-lg dark:ring-foreground/10"
                     >
@@ -80,7 +84,7 @@ export default function Career() {
                         {project.summary}
                       </p>
                       <span className="mt-3 inline-flex items-center gap-1 text-xs font-medium text-primary opacity-0 transition-opacity group-hover:opacity-100">
-                        자세히 보기
+                        {projectLinkLabel}
                         <IconArrowRight size={14} />
                       </span>
                     </Link>
@@ -91,26 +95,32 @@ export default function Career() {
           ))}
         </div>
 
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-40px" }}
-          transition={{ duration: 0.4 }}
-          className="mt-12 rounded-3xl border border-dashed border-border p-6"
-        >
-          <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
-            학력
-          </p>
-          <h3 className="mt-2 font-heading text-base font-semibold text-foreground">
-            {education.school} · {education.major}
-          </h3>
-          <p className="mt-1 text-sm text-muted-foreground">
-            {education.period} · {education.status} · 병역사항 {militaryService}
-          </p>
-          <p className="mt-3 text-sm leading-6 text-muted-foreground">
-            {education.description}
-          </p>
-        </motion.div>
+        {(education || militaryService) && (
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-40px" }}
+            transition={{ duration: 0.4 }}
+            className="mt-12 rounded-3xl border border-dashed border-border p-6"
+          >
+            {education && (
+              <>
+                <p className="text-xs font-medium tracking-wide text-muted-foreground uppercase">
+                  {educationTitle}
+                </p>
+                <h3 className="mt-2 font-heading text-base font-semibold text-foreground">
+                  {[education.school, education.major].filter(Boolean).join(" · ")}
+                </h3>
+              </>
+            )}
+            <p className="mt-1 text-sm text-muted-foreground">
+              {[education?.period, education?.status, militaryService ? military : ""].filter(Boolean).join(" · ")}
+            </p>
+            {education?.description && (
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">{education.description}</p>
+            )}
+          </motion.div>
+        )}
       </div>
     </section>
   );
