@@ -21,7 +21,7 @@ import { NAV_ITEMS } from "./NavLinks";
 
 export default function MobileNav() {
   const [open, setOpen] = useState(false);
-  const { downloadResume, downloadPortfolio, downloadCareer, loadingType } =
+  const { downloadResume, downloadCareer, loadingType } =
     usePdfDownload();
   const isLoading = loadingType !== null;
 
@@ -90,19 +90,6 @@ export default function MobileNav() {
                 <IconFileDescription className="size-4" />
               )}
               경력기술서 다운로드
-            </button>
-            <button
-              type="button"
-              disabled={isLoading}
-              onClick={() => downloadPortfolio()}
-              className="flex items-center gap-2 rounded-2xl px-3 py-2.5 text-left text-sm font-medium text-foreground hover:bg-secondary disabled:pointer-events-none disabled:opacity-50"
-            >
-              {loadingType === "portfolio" ? (
-                <Spinner className="size-4" />
-              ) : (
-                <IconFileDescription className="size-4" />
-              )}
-              포트폴리오 다운로드
             </button>
           </div>
 
