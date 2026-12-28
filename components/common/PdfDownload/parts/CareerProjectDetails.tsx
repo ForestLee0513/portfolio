@@ -10,7 +10,7 @@ export default function CareerProjectDetails({ project }: { project: PortfolioPr
       {project.challenge && (
         <section>
           <h2>해결 과제</h2>
-          <p>{project.challenge}</p>
+          <p className="whitespace-pre-line">{project.challenge}</p>
         </section>
       )}
 
