@@ -1,18 +1,20 @@
+import type { HomeContent } from "@/api/home/requests";
 import Hero from "./parts/Hero";
 import Stats from "./parts/Stats";
 import Highlights from "./parts/Highlights";
 import Career from "./parts/Career";
 import CtaBanner from "./parts/CtaBanner";
 
-// 이력 페이지 — app/page.tsx가 얇게 유지되도록 실제 UI는 이 컴포넌트가 담당한다.
-export default function Home() {
+export default function Home({ content }: { content: HomeContent }) {
   return (
     <>
-      <Hero />
-      <Stats />
-      <Highlights />
-      <Career />
-      <CtaBanner />
+      {content.intro && <Hero intro={content.intro} />}
+      {content.stats.length > 0 && <Stats stats={content.stats} />}
+      {content.highlights.length > 0 && (
+        <Highlights title={content.highlightsTitle} highlights={content.highlights} />
+      )}
+      {(content.career.length > 0 || content.education || content.militaryService) && <Career content={content} />}
+      {content.contact && <CtaBanner contact={content.contact} />}
     </>
   );
 }
