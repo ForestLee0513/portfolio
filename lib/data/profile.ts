@@ -17,23 +17,6 @@ export const profile = {
     linkedin: "https://www.linkedin.com/in/woolimlee0513/",
     email: "mailto:woolimlee.dev@gmail.com",
   },
-  highlights: [
-    {
-      title: "고객사가 직접 수정하는 배너",
-      description:
-        "PICLICK의 고객사별 배너 디자인은 코드에 고정돼 있었습니다. 250개 이상 고객사의 배너를 Jinja2 템플릿과 DB로 관리하고, 고객사가 어드민에서 직접 수정하도록 바꿨습니다.",
-    },
-    {
-      title: "웹·앱에서 재사용하는 UI",
-      description:
-        "Ubittz 디자인 시스템에서 버튼·입력창 등 공용 UI 18종을 개발해 웹·모바일 npm 패키지 2종으로 배포했습니다. 브랜드 색상에 따라 테마를 바꾸고, Storybook에서 컴포넌트 사양을 확인하도록 구성했습니다.",
-    },
-    {
-      title: "Slack으로 확인하는 운영 오류",
-      description:
-        "PICLICK 어드민에서 오류를 발견하기까지 약 3일이 걸리던 과정을 Sentry·Slack 실시간 알림으로 바꿨습니다. AWS S3·CloudFront와 GitHub Actions로 수동 배포도 자동화했습니다.",
-    },
-  ],
   stats: [
     {
       value: "약 83%",
