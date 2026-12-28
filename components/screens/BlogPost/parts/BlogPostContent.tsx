@@ -42,9 +42,16 @@ export default async function BlogPostContent({ id }: { id: string }) {
       </header>
 
       {post.cover && (
-        <div className="relative mt-8 aspect-video w-full overflow-hidden rounded-3xl bg-muted">
+        <a
+          href={post.cover}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-image-link=""
+          aria-label={`${post.title} 이미지 새 탭에서 열기`}
+          className="relative mt-8 block aspect-video w-full overflow-hidden rounded-3xl bg-muted outline-offset-4"
+        >
           <Image src={post.cover} alt={post.title} fill className="object-cover" unoptimized />
-        </div>
+        </a>
       )}
 
       <div className="mt-10">
