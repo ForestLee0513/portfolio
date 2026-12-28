@@ -9,7 +9,6 @@ import { PdfDownloadContext } from "./contexts/PdfDownloadContext";
 import type { PdfDocumentType, PdfPrintJob } from "./types";
 import ResumeDocument from "./parts/ResumeDocument";
 import CareerDocument from "./parts/CareerDocument";
-import PortfolioDocument from "./parts/PortfolioDocument";
 
 // iOS Chrome(CriOS)은 iOS 정책상 내부적으로 Safari와 같은 WebKit을 쓰지만, 인쇄
 // 기능은 자체 구현이라 iframe.contentWindow.print()로 서브프레임만 골라 인쇄하지
@@ -143,28 +142,16 @@ export default function PdfDownloadProvider({
       });
   };
 
-  const downloadPortfolio = () => {
-    if (loadingType) return;
-    setLoadingType("portfolio");
-    loadPortfolioForPrint()
-      .then((projects) => setJob({ type: "portfolio", projects }))
-      .catch(() => {
-        toast.error("포트폴리오를 준비하지 못했어요. 다시 시도해주세요.");
-        setLoadingType(null);
-      });
-  };
-
   const documentContent = job && (
     <>
       {job.type === "resume" && <ResumeDocument projects={job.projects} />}
       {job.type === "career" && <CareerDocument projects={job.projects} />}
-      {job.type === "portfolio" && <PortfolioDocument projects={job.projects} />}
     </>
   );
 
   return (
     <PdfDownloadContext.Provider
-      value={{ downloadResume, downloadCareer, downloadPortfolio, loadingType }}
+      value={{ downloadResume, downloadCareer, loadingType }}
     >
       {children}
       {/*
