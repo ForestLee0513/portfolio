@@ -4,9 +4,11 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { IconArrowRight, IconMail } from "@tabler/icons-react";
 import { Button } from "@/components/ui/button";
-import { profile } from "@/lib/data/profile";
+import type { HomeContent } from "@/api/home/requests";
 
-export default function Hero() {
+export default function Hero({ intro }: { intro: NonNullable<HomeContent["intro"]> }) {
+  const nameIndex = intro.name ? intro.title.indexOf(intro.name) : -1;
+
   return (
     <section className="relative overflow-hidden px-5 pt-20 pb-16 sm:px-8 sm:pt-28 sm:pb-24">
       {/* 배경 그라디언트 블롭 — 시각적 재미를 위한 은은한 움직임 */}
@@ -36,7 +38,7 @@ export default function Hero() {
           transition={{ duration: 0.5 }}
           className="rounded-full bg-secondary px-3 py-1 text-xs font-medium text-secondary-foreground"
         >
-          경력 {profile.totalCareer} · {profile.role}
+          {intro.byline}
         </motion.span>
 
         <motion.h1
@@ -45,8 +47,14 @@ export default function Hero() {
           transition={{ duration: 0.6, delay: 0.05 }}
           className="mt-5 text-4xl font-bold tracking-tight text-foreground sm:text-6xl"
         >
-          안녕하세요, <br className="sm:hidden" />
-          <span className="text-primary">{profile.name}</span>입니다.
+          {nameIndex >= 0 ? (
+            <>
+              {intro.title.slice(0, nameIndex)}
+              {nameIndex > 0 && <br className="sm:hidden" />}
+              <span className="text-primary">{intro.name}</span>
+              {intro.title.slice(nameIndex + intro.name.length)}
+            </>
+          ) : intro.title}
         </motion.h1>
 
         <motion.p
@@ -55,7 +63,7 @@ export default function Hero() {
           transition={{ duration: 0.6, delay: 0.1 }}
           className="mt-6 max-w-2xl text-lg leading-8 text-muted-foreground"
         >
-          {profile.summary}
+          {intro.summary}
         </motion.p>
 
         <motion.div
@@ -64,19 +72,21 @@ export default function Hero() {
           transition={{ duration: 0.6, delay: 0.15 }}
           className="mt-9 flex flex-wrap items-center gap-3"
         >
-          <Button size="lg" nativeButton={false} render={<Link href="/portfolio" />}>
-            포트폴리오 보기
-            <IconArrowRight data-icon="inline-end" />
-          </Button>
-          <Button
-            size="lg"
-            variant="outline"
-            nativeButton={false}
-            render={<Link href="/contact" />}
-          >
-            커피챗 제안하기
-            <IconMail data-icon="inline-end" />
-          </Button>
+          {intro.links.map(({ kind, href, label }) => {
+            const Icon = kind === "portfolio" ? IconArrowRight : IconMail;
+            return (
+              <Button
+                key={kind}
+                size="lg"
+                variant={kind === "portfolio" ? "default" : "outline"}
+                nativeButton={false}
+                render={<Link href={href} />}
+              >
+                {label}
+                <Icon data-icon="inline-end" />
+              </Button>
+            );
+          })}
         </motion.div>
       </div>
     </section>
