@@ -1,3 +1,9 @@
+@media (max-width: 1024px) {
+  .table {
+    min-width: 48rem;
+  }
+}
+
 /* 인라인 코드는 언어 지정 여부와 관계없이 코드 블록과 구분한다. */
 .content :not(pre) > code {
   border-radius: 0.375rem;
