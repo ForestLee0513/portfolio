@@ -3,7 +3,7 @@ import { isFullPage, type PageObjectResponse } from "@notionhq/client";
 
 import {
   getDataSourceId,
-  getPageImages,
+  getPageBlocks,
   getTitle,
   notionClient,
   pickCheckbox,
@@ -49,8 +49,6 @@ function mapPageToProject(page: PageObjectResponse): PortfolioProject {
     period: formatPeriod(start, end),
     summary: pickText(page.properties, PORTFOLIO_PROPERTY_NAMES.summary),
     highlights: pickTextLines(page.properties, PORTFOLIO_PROPERTY_NAMES.highlights),
-    challenge: pickText(page.properties, PORTFOLIO_PROPERTY_NAMES.challenge),
-    implementation: pickTextLines(page.properties, PORTFOLIO_PROPERTY_NAMES.implementation),
     outcomes: pickTextLines(page.properties, PORTFOLIO_PROPERTY_NAMES.outcomes),
     flow: pickTextLines(page.properties, PORTFOLIO_PROPERTY_NAMES.flow),
     stack: pickMultiSelect(page.properties, PORTFOLIO_PROPERTY_NAMES.stack),
@@ -78,16 +76,62 @@ export async function getPortfolioProjects(): Promise<PortfolioProject[]> {
   }
 }
 
-// PDF 다운로드(app/api/portfolio)용. 원본 포트폴리오 PDF에는 프로젝트별 스크린샷이
-// 들어 있는데, 목록 화면(getPortfolioProjects)은 카드에 스크린샷이 필요 없어 조회하지
-// 않는다 — PDF 생성 경로에서만 프로젝트마다 병렬로 페이지 본문(이미지)을 추가로 읽는다.
+async function getPortfolioPrintContent(pageId: string) {
+  const blocks = await getPageBlocks(pageId);
+  const sections = {
+    "해결 과제": [] as string[],
+    "담당 업무 · 구현": [] as string[],
+  };
+  const screenshots: NonNullable<PortfolioProject["screenshots"]> = [];
+  let section: string[] | undefined;
+
+  for (const block of blocks) {
+    if (block.type === "image") {
+      const { image } = block;
+      screenshots.push({
+        url: image.type === "external" ? image.external.url : image.file.url,
+        caption: image.caption.map((item) => item.plain_text).join(""),
+      });
+      continue;
+    }
+
+    if (block.type === "heading_1" || block.type === "heading_2") {
+      const heading = block.type === "heading_1" ? block.heading_1 : block.heading_2;
+      const title = heading.rich_text.map((item) => item.plain_text).join("").trim();
+      section = title === "해결 과제" || title === "담당 업무 · 구현" ? sections[title] : undefined;
+      continue;
+    }
+    if (!section) continue;
+
+    const textBlock =
+      block.type === "paragraph" ? block.paragraph :
+      block.type === "bulleted_list_item" ? block.bulleted_list_item :
+      block.type === "numbered_list_item" ? block.numbered_list_item :
+      block.type === "heading_3" ? block.heading_3 :
+      block.type === "quote" ? block.quote : undefined;
+    const text = textBlock?.rich_text.map((item) => item.plain_text).join("").trim();
+    if (text) section.push(text);
+  }
+
+  return {
+    challenge: sections["해결 과제"].join("\n\n"),
+    implementation: sections["담당 업무 · 구현"],
+    screenshots,
+  };
+}
+
+// 목록은 속성만 읽고, 인쇄 요청에서만 두 섹션과 스크린샷을 본문에서 가져온다.
 export async function getPortfolioProjectsForPrint(): Promise<PortfolioProject[]> {
   const projects = await getPortfolioProjects();
   return Promise.all(
-    projects.map(async (project) => ({
-      ...project,
-      screenshots: await getPageImages(project.id).catch(() => []),
-    }))
+    projects.map(async (project) => {
+      try {
+        return { ...project, ...await getPortfolioPrintContent(project.id) };
+      } catch (error) {
+        console.error("[portfolio] 인쇄용 Notion 본문을 불러오지 못했습니다.", project.id, error);
+        return project;
+      }
+    })
   );
 }
 
