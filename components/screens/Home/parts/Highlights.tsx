@@ -2,11 +2,11 @@
 
 import { motion } from "motion/react";
 import { IconBolt, IconRocket, IconStack2 } from "@tabler/icons-react";
-import { profile } from "@/lib/data/profile";
+import type { HomeContent } from "@/api/home/requests";
 
 const ICONS = [IconBolt, IconRocket, IconStack2];
 
-export default function Highlights() {
+export default function Highlights({ title, highlights }: { title: string; highlights: HomeContent["highlights"] }) {
   return (
     <section className="px-5 py-20 sm:px-8 sm:py-28">
       <div className="mx-auto max-w-5xl flex flex-col">
@@ -17,15 +17,15 @@ export default function Highlights() {
           transition={{ duration: 0.4 }}
           className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl"
         >
-          주요 개발 경험
+          {title}
         </motion.h2>
 
         <div className="mt-10 grid gap-4 sm:grid-cols-3">
-          {profile.highlights.map((item, index) => {
+          {highlights.map((item, index) => {
             const Icon = ICONS[index % ICONS.length];
             return (
               <motion.div
-                key={item.title}
+                key={item.id}
                 initial={{ opacity: 0, y: 20 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-60px" }}
