@@ -8,11 +8,11 @@ import PortfolioProjectSkeleton from "./parts/PortfolioProjectSkeleton";
 // 본문(PortfolioProjectContent)만 Suspense 뒤에서 스트리밍된다.
 export default function PortfolioProject({ id }: { id: string }) {
   return (
-    <article className="px-5 py-12 sm:px-8 sm:py-16">
+    <article data-portfolio-print className="px-5 py-12 sm:px-8 sm:py-16">
       <div className="mx-auto max-w-3xl">
         <Link
           href="/portfolio"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground hover:text-foreground print:hidden"
         >
           <IconArrowLeft size={16} />
           포트폴리오 목록
