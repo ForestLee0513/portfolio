@@ -164,6 +164,7 @@ export default function PdfDownloadProvider({
         ref={iframeRef}
         src="about:blank"
         title="PDF 인쇄용 문서"
+        className="print:hidden"
         aria-hidden
         tabIndex={-1}
         suppressHydrationWarning
@@ -179,7 +180,7 @@ export default function PdfDownloadProvider({
       {printRoot && createPortal(documentContent, printRoot)}
       {/* iOS Chrome 전용 폴백 경로가 쓰는 인쇄 대상. 그 외 환경에서는 항상
           display:none이고 window.print()도 호출되지 않아 그대로 무해하다. */}
-      <div id="pdf-print-root" className="hidden print:block">
+      <div id="pdf-print-root" className={job ? "hidden print:block" : "hidden"}>
         {documentContent}
       </div>
     </PdfDownloadContext.Provider>
