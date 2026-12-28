@@ -10,6 +10,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { profile } from "@/lib/data/profile";
 import { siteUrl } from "@/lib/site-url";
 import "@/styles/globals.css";
+import "@/styles/portfolio-detail-print.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -75,7 +76,7 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col font-sans print:block">
         <UIProvider>
           <PdfDownloadProvider>
-            <div className="flex flex-1 flex-col print:hidden">
+            <div data-site-shell className="flex flex-1 flex-col print:hidden">
               <Header />
               <main className="flex flex-1 flex-col">{children}</main>
               <Footer />
