@@ -10,7 +10,6 @@ export const PORTFOLIO_PROPERTY_NAMES = {
   summary: ["Summary", "요약", "개요"],
   highlights: ["Highlights", "핵심 성과", "성과"],
   outcomes: ["Outcomes", "결과", "성과 결과"],
-  flow: ["Flow", "흐름", "서비스 흐름"],
   stack: ["Stack", "기술 스택", "Tech"],
   links: ["Links", "링크"],
   published: ["Public", "공개", "게시"],
