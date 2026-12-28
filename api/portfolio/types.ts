@@ -15,7 +15,7 @@ export interface PortfolioProject {
   highlights: string[];
   stack: string[];
   links: PortfolioLink[];
-  /** 문서와 웹 카드에서 공통으로 쓰는 편집본 상세 내용. */
+  /** 인쇄용 조회에서 Notion 본문 섹션의 텍스트로 채운다. */
   challenge?: string;
   implementation?: string[];
   outcomes?: string[];
