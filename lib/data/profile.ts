@@ -4,7 +4,7 @@ import { projectCaseStudies, type ProjectCaseStudy } from "./projects";
 
 export const profile = {
   name: "이우림",
-  role: "Front-end Developer",
+  role: "AI Agent Developer",
   tagline:
     "웹·앱의 공통 UI와 인증·결제 기능을 개발하는 프론트엔드 개발자 이우림",
   summary:
