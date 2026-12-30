@@ -24,6 +24,7 @@ export const metadata: Metadata = {
     profile.role,
     "프론트엔드 개발자",
     "Front-end Developer",
+    "AI Agent Developer",
     "React",
     "Next.js",
     "포트폴리오",
@@ -65,7 +66,7 @@ export default function RootLayout({
       className={cn(
         "h-full antialiased",
         pretendard.variable,
-        pretendardJP.variable
+        pretendardJP.variable,
       )}
     >
       {/*
