@@ -1,11 +1,48 @@
 import type { PhrasingContent, Root } from "mdast";
 
+function normalizeNotionIndentation(markdown: string): string {
+  const listIndents: number[] = [];
+  let fence: { marker: string; indent: string; notion: boolean } | undefined;
+
+  return markdown.split("\n").map((line) => {
+    if (fence) {
+      const { marker, indent, notion } = fence;
+      if (new RegExp(`^[ \\t]*${marker[0]}{${marker.length},}[ \\t]*$`).test(line)) {
+        fence = undefined;
+        return notion ? indent + line.trimStart() : line;
+      }
+      // Notion indents the fence itself but exports its body without the list prefix.
+      return notion && line.trim() ? indent + line : line;
+    }
+
+    const tabs = /^\t*/.exec(line)![0].length;
+    const content = line.slice(tabs);
+    const item = /^( {0,3})([-+*]|\d{1,9}[.)])( +|\t)(?=\S)/.exec(content);
+    const depth = Math.min(tabs, listIndents.length);
+    const indent = " ".repeat(listIndents[depth - 1] ?? 0);
+    const opening = /^ {0,3}(`{3,}|~{3,})/.exec(content);
+    if (opening) {
+      fence = { marker: opening[1], indent, notion: tabs > 0 };
+    }
+
+    if (item && (tabs || !item[1])) {
+      const padding = item[3] === "\t" || item[3].length > 4 ? 1 : item[3].length;
+      listIndents.length = depth;
+      listIndents.push(indent.length + item[1].length + item[2].length + padding);
+    } else if (!tabs && line.trim() && !/^\s/.test(line)) {
+      listIndents.length = 0;
+    }
+
+    return tabs ? indent + content : line;
+  }).join("\n");
+}
+
 // pages.retrieveMarkdown()은 콜아웃/컬럼 같은 블록을 <callout>, <columns> 같은 커스텀 태그로
 // 섞어 내려주는데, 여는/닫는 태그 바로 옆에 빈 줄이 없으면 CommonMark의 HTML 블록 규칙상
 // 다음 빈 줄이 나올 때까지 그 뒤 마크다운(제목, 굵게, 링크 등)이 전부 raw 텍스트로 삼켜진다.
 // 태그 앞뒤에 빈 줄을 강제로 넣어 이후 내용이 다시 마크다운으로 파싱되게 한다.
 export function normalizeNotionMarkdown(markdown: string): string {
-  return markdown
+  return normalizeNotionIndentation(markdown)
     // HTML 표 뒤에 빈 줄이 없으면 CommonMark가 이어지는 Markdown까지 HTML 블록으로 읽는다.
     .replace(/^([ \t]*<table\b[^>]*>[\s\S]*?^\s*<\/table>)[ \t]*$/gm, (table) => {
       const withHeader = /^\s*<table\b[^>]*\bheader-row="true"/.test(table)
@@ -30,9 +67,6 @@ export function normalizeNotionMarkdown(markdown: string): string {
     // 이를 문단(<p>) 안의 인라인 HTML로 취급해 <p> 안에 <div>가 들어가는 잘못된 HTML 중첩(hydration
     // 에러의 원인)이 생기므로, 각 태그를 별도 줄에 두어 HTML 블록으로 파싱되게 한다.
     .replace(/<empty-block\b[^>]*\/?>(?:<\/empty-block>)?/g, "\n\n<empty-block>\n</empty-block>\n\n")
-    // Notion이 콜아웃 내부 텍스트를 탭으로 들여쓰는데, 빈 줄 뒤 탭 들여쓰기는
-    // CommonMark에서 코드 블록으로 해석되므로 줄 시작의 탭을 모두 제거한다.
-    .replace(/^\t+/gm, "")
     .replace(/\n{3,}/g, "\n\n");
 }
 
