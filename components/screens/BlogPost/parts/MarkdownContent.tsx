@@ -142,8 +142,8 @@ const htmlComponents: Components = {
       {children}
     </ul>
   ),
-  ol: ({ children }) => (
-    <ol className="my-4 ml-5 list-decimal space-y-1.5 text-base leading-7 text-foreground/90">
+  ol: ({ children, start }) => (
+    <ol start={start} className="my-4 ml-5 list-decimal space-y-1.5 text-base leading-7 text-foreground/90">
       {children}
     </ol>
   ),
