@@ -5,8 +5,7 @@ import { projectCaseStudies, type ProjectCaseStudy } from "./projects";
 export const profile = {
   name: "이우림",
   role: "AI Agent Developer",
-  tagline:
-    "웹·앱의 공통 UI와 인증·결제 기능을 개발하는 프론트엔드 개발자 이우림",
+  tagline: "사용자 화면부터 AI 응답까지 연결하는 에이전트 개발자 이우림입니다.",
   summary:
     "반복되는 개발 작업을 줄이고, 수정하기 쉬운 웹과 앱을 만드는 프론트엔드 개발자입니다. 코드에 고정돼 있던 250개 이상 고객사의 배너 디자인을 Jinja2 템플릿과 DB로 관리하도록 바꿨습니다. 웹·앱 에이전시에서는 디자인 시스템과 공통 템플릿을 만들고 Claude Code를 개발 과정에 적용해, 50페이지 규모 앱의 API 연동 포함 개발 기간을 약 5일에서 2일로 줄였습니다. 이커머스·구독 서비스의 결제를 구현했으며, 수동으로 배포하던 대시보드에는 AWS와 GitHub Actions로 배포 자동화를 적용했습니다. 문제를 해결하는 데 필요하면 백엔드와 인프라도 직접 다룹니다.",
   totalCareer: "3년차",
