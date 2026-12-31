@@ -75,3 +75,14 @@
 .content pre :global(.hljs-strong) {
   font-weight: 700;
 }
+.content li > :is(ul, ol) {
+  margin-block: 0.375rem;
+}
+
+.content li > ul {
+  list-style-type: circle;
+}
+
+.content li li > ul {
+  list-style-type: square;
+}
